@@ -197,7 +197,7 @@ export default function PreordersTab({ adminEmail }: { adminEmail: string }) {
               <div className="text-sm">
                 <p className="text-white">{r.quantity} {r.quantity === 1 ? 'copy' : 'copies'} · <span className="tabular-nums">{naira(r.amount_naira)}</span></p>
                 <p className="text-xs text-[#6B5E50]">
-                  {r.delivery_method === 'pickup' ? 'Pick up at event' : [r.address, r.city, r.state].filter(Boolean).join(', ')}
+                  {r.delivery_method === 'pickup' ? 'Pick up' : [r.address, r.city, r.state].filter(Boolean).join(', ')}
                 </p>
                 {r.notes && <p className="text-xs text-[#B5A898] mt-1 italic line-clamp-2" title={r.notes}>“{r.notes}”</p>}
               </div>

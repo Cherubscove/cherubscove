@@ -157,7 +157,7 @@ function PreorderForm({ book }: { book: Book }) {
               label: 'Delivery',
               value: isDelivery
                 ? [form.address, form.city, form.state].map((v) => v.trim()).filter(Boolean).join(', ')
-                : 'Pick up at an event',
+                : 'Pick up',
             },
             ...(form.notes.trim() ? [{ label: 'Notes', value: form.notes.trim() }] : []),
             { label: 'Status', value: 'Payment receipt received, awaiting confirmation' },
@@ -228,7 +228,7 @@ function PreorderForm({ book }: { book: Book }) {
           {(['delivery', 'pickup'] as const).map((m) => (
             <label key={m} className="flex items-center gap-2 cursor-pointer">
               <input type="radio" name="delivery_method" checked={form.delivery_method === m} onChange={() => set('delivery_method', m)} className="accent-primary" />
-              {m === 'delivery' ? 'Deliver to me' : 'I’ll pick it up at an event'}
+              {m === 'delivery' ? 'Deliver to me' : 'Pick up'}
             </label>
           ))}
         </div>
