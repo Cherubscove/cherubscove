@@ -7,6 +7,8 @@
 // Environment variables (set via `supabase secrets set`):
 //   RESEND_API_KEY       — Resend API key
 //   ADMIN_NOTIFY_EMAIL   — Email address for admin notifications
+//   SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY — provided by Supabase; used to
+//                          read book pre-order receipts from private storage
 //
 // The function is intentionally kept dependency-free: it uses only the Deno
 // standard library and plain fetch() to call the Resend API.
@@ -17,6 +19,39 @@
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
 const ADMIN_NOTIFY_EMAIL = Deno.env.get("ADMIN_NOTIFY_EMAIL") ?? "";
 const FROM_ADDRESS = "Cherubs Cove Ministry <noreply@cherubscove.net>";
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+
+// Receipts are only ever read from this bucket, and only paths in the exact
+// shape the pre-order form generates (<book-slug>/<timestamp>-<uuid>.<ext>).
+const RECEIPT_BUCKET = "preorder-receipts";
+const RECEIPT_PATH_RE = /^[a-z0-9-]+\/\d+-[0-9a-f-]{36}\.[a-z0-9]{1,5}$/;
+
+interface Attachment { filename: string; content: string }
+
+/** Download a pre-order receipt and return it as a base64 Resend attachment. */
+async function loadReceipt(path: string): Promise<Attachment | null> {
+  if (!RECEIPT_PATH_RE.test(path) || !SUPABASE_URL || !SERVICE_ROLE_KEY) return null;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${RECEIPT_BUCKET}/${path}`, {
+      headers: { Authorization: `Bearer ${SERVICE_ROLE_KEY}`, apikey: SERVICE_ROLE_KEY },
+    });
+    if (!res.ok) {
+      console.error(`Receipt download failed (${res.status}) for ${path}`);
+      return null;
+    }
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    }
+    const ext = path.split(".").pop();
+    return { filename: `payment-receipt.${ext}`, content: btoa(binary) };
+  } catch (err) {
+    console.error(`Receipt download error for ${path}: ${err}`);
+    return null;
+  }
+}
 
 // ── CORS headers ─────────────────────────────────────────────────────────
 
@@ -33,6 +68,7 @@ async function sendResendEmail(
   subject: string,
   fields: { label: string; value: string }[],
   recipientName?: string,
+  attachments?: Attachment[],
 ): Promise<{ ok: boolean; error?: string }> {
   // Build a simple HTML email with a label/value table
   const rows = fields
@@ -88,6 +124,7 @@ async function sendResendEmail(
         to: [to],
         subject,
         html,
+        ...(attachments?.length ? { attachments } : {}),
       }),
     });
 
@@ -122,6 +159,15 @@ function buildSubjects(
       return {
         confirmSubject: "Newsletter Subscription Confirmed",
         notifySubject: "New newsletter submission",
+      };
+    case "book pre-order":
+      return {
+        confirmSubject: eventTitle
+          ? `Pre-order received — ${eventTitle}`
+          : "Pre-order received",
+        notifySubject: eventTitle
+          ? `New book pre-order — ${eventTitle}`
+          : "New book pre-order",
       };
     case "connect":
       return {
@@ -178,6 +224,7 @@ async function handleRequest(req: Request): Promise<Response> {
     submitterName?: string;
     eventTitle?: string;
     fields?: { label: string; value: string }[];
+    receiptPath?: string;
   };
   try {
     body = await req.json();
@@ -219,12 +266,21 @@ async function handleRequest(req: Request): Promise<Response> {
     }
   }
 
-  // 2. Notification email to the admin (always)
+  // 2. Notification email to the admin (always). Book pre-orders carry the
+  //    uploaded payment receipt as an attachment — admin copy only.
   {
+    const receipt = formType === "book pre-order" && body.receiptPath
+      ? await loadReceipt(body.receiptPath)
+      : null;
+    const adminFields = body.receiptPath && formType === "book pre-order" && !receipt
+      ? [...fields, { label: "Receipt", value: "Could not attach — open it in the admin Pre-orders tab" }]
+      : fields;
     const result = await sendResendEmail(
       ADMIN_NOTIFY_EMAIL,
       notifySubject,
-      fields,
+      adminFields,
+      undefined,
+      receipt ? [receipt] : undefined,
     );
     if (!result.ok) {
       console.error(`Failed to send admin notification to ${ADMIN_NOTIFY_EMAIL}: ${result.error}`);

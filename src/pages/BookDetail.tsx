@@ -138,10 +138,12 @@ function PreorderForm({ book }: { book: Book }) {
       setDone(true);
 
       // Fire-and-forget: email the admin (ADMIN_NOTIFY_EMAIL) and a copy to the buyer.
-      // Never blocks or fails the pre-order. The admin opens the receipt in the Pre-orders tab.
+      // Never blocks or fails the pre-order. The receipt is attached to the admin email only.
       supabase.functions.invoke('send-form-email', {
         body: {
           formType: 'book pre-order',
+          eventTitle: `${book.title} (${form.quantity} ${form.quantity === 1 ? 'copy' : 'copies'})`,
+          receiptPath: path,
           submitterEmail: form.email.trim().toLowerCase(),
           submitterName: form.full_name.trim(),
           fields: [
@@ -158,7 +160,7 @@ function PreorderForm({ book }: { book: Book }) {
                 : 'Pick up at an event',
             },
             ...(form.notes.trim() ? [{ label: 'Notes', value: form.notes.trim() }] : []),
-            { label: 'Status', value: 'Payment receipt uploaded, awaiting confirmation' },
+            { label: 'Status', value: 'Payment receipt received, awaiting confirmation' },
           ],
         },
       }).catch(() => {});
