@@ -160,14 +160,10 @@ function buildSubjects(
         confirmSubject: "Newsletter Subscription Confirmed",
         notifySubject: "New newsletter submission",
       };
-    case "book pre-order":
+    case "book pre-order": // form type kept for compatibility; wording is "order"
       return {
-        confirmSubject: eventTitle
-          ? `Pre-order received — ${eventTitle}`
-          : "Pre-order received",
-        notifySubject: eventTitle
-          ? `New book pre-order — ${eventTitle}`
-          : "New book pre-order",
+        confirmSubject: eventTitle ? `Order received — ${eventTitle}` : "Order received",
+        notifySubject: eventTitle ? `New book order — ${eventTitle}` : "New book order",
       };
     case "connect":
       return {

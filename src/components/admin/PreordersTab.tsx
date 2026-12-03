@@ -54,7 +54,7 @@ export default function PreordersTab({ adminEmail }: { adminEmail: string }) {
   const load = useCallback(async () => {
     setLoading(true);
     const { data, error } = await supabase.from('book_preorders').select('*').order('created_at', { ascending: false });
-    if (error) toast.error(`Could not load pre-orders: ${error.message}`);
+    if (error) toast.error(`Could not load orders: ${error.message}`);
     else setRows((data ?? []) as Preorder[]);
     setLoading(false);
   }, []);
@@ -111,7 +111,7 @@ export default function PreordersTab({ adminEmail }: { adminEmail: string }) {
   };
 
   const exportCSV = () => {
-    if (!filtered.length) { toast.error('No pre-orders to export.'); return; }
+    if (!filtered.length) { toast.error('No orders to export.'); return; }
     const headers = ['Date', 'Book', 'Name', 'Email', 'Phone', 'Copies', 'Amount (NGN)', 'Delivery', 'Address', 'City', 'State', 'Notes', 'Status'];
     const data = filtered.map((r) => [
       new Date(r.created_at).toISOString(), bookTitle(r.book_slug), r.full_name, r.email, r.phone, r.quantity,
@@ -122,7 +122,7 @@ export default function PreordersTab({ adminEmail }: { adminEmail: string }) {
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = `book-preorders-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `book-orders-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
     toast.success('CSV exported.');
@@ -134,7 +134,7 @@ export default function PreordersTab({ adminEmail }: { adminEmail: string }) {
     <div className="space-y-4">
       <div className="flex justify-between items-center flex-wrap gap-3">
         <div>
-          <h2 className="text-xl font-semibold">Book Pre-orders</h2>
+          <h2 className="text-xl font-semibold">Book Orders</h2>
           <p className="text-sm text-[#6B5E50]">Check each receipt against the bank account, then mark it paid. Mark it fulfilled once the book is delivered or picked up.</p>
         </div>
         <div className="flex gap-2">
@@ -180,7 +180,7 @@ export default function PreordersTab({ adminEmail }: { adminEmail: string }) {
       ) : filtered.length === 0 ? (
         <div className="text-center py-12 text-[#6B5E50]">
           <BookOpen className="mx-auto mb-2" size={28} />
-          {rows.length ? 'No pre-orders match.' : 'No pre-orders yet.'}
+          {rows.length ? 'No orders match.' : 'No orders yet.'}
         </div>
       ) : (
         <div className="space-y-3">
