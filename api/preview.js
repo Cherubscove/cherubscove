@@ -83,7 +83,7 @@ function getMeta(path) {
 const esc = (v) =>
   String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-module.exports = function handler(req, res) {
+export default function handler(req, res) {
   const path = req.url || '/';
   const m = getMeta(path);
   const meta = { ...m, title: esc(m.title), desc: esc(m.desc), image: esc(m.image) };
