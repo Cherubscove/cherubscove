@@ -229,10 +229,16 @@
   }
   .nav-link-underline::after {
     content: '';
-    @apply absolute bottom-0 left-0 w-full h-[1.5px] bg-primary origin-bottom-right transition-transform duration-300 scale-x-0;
+    /* Fades in, no transform: scale animations inside the blurred (backdrop-filter)
+       navbar left repaint smears below the link in Chrome. */
+    @apply absolute bottom-1 left-2.5 right-2.5 h-[1.5px] rounded-full bg-primary opacity-0 transition-opacity duration-300 pointer-events-none;
   }
   .nav-link-underline:hover::after {
-    @apply origin-bottom-left scale-x-100;
+    @apply opacity-100;
+  }
+  /* The active link already has its highlight, so it gets no underline. */
+  .nav-link-underline[aria-current='page']::after {
+    @apply hidden;
   }
 
   /* Page header */

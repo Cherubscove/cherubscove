@@ -65,7 +65,11 @@ export default function Navbar() {
       }
       return <Link to="/" className={className}>{link.label}</Link>;
     }
-    return <Link to={link.href} className={className}>{link.label}</Link>;
+    return (
+      <Link to={link.href} className={className} aria-current={isActive(link.href) ? 'page' : undefined}>
+        {link.label}
+      </Link>
+    );
   };
 
   return (
@@ -90,7 +94,7 @@ export default function Navbar() {
               <li key={link.href}>
                 {renderLink(
                   link,
-                  `nav-link-underline px-2.5 py-2 rounded-md text-[10.5px] font-bold tracking-[1px] uppercase transition-all duration-250 ${
+                  `nav-link-underline px-2.5 py-2 rounded-md text-[10.5px] font-bold tracking-[1px] uppercase transition-colors duration-200 ${
                     isActive(link.href)
                       ? 'text-primary bg-orange-soft'
                       : 'text-muted-foreground hover:text-primary hover:bg-orange-soft'
