@@ -83,18 +83,18 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-[70px] max-w-[1160px] mx-auto px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-3">
             <img src={isDark ? logoWhite : logo} alt="Cherubs Cove Ministry Logo" className="h-10 w-10 rounded-full object-contain" />
-            <div className="leading-tight">
+            <div className="leading-tight whitespace-nowrap">
               <div className="font-display text-sm font-semibold tracking-[1.5px] uppercase text-foreground">Cherubs Cove</div>
               <div className="text-[9.5px] font-normal tracking-[3.5px] uppercase text-gold">The Making Place</div>
             </div>
           </Link>
 
-          <ul className="hidden lg:flex items-center gap-1">
+          <ul className="hidden xl:flex items-center gap-0.5">
             {navLinks.map((link) => (
               <li key={link.href}>
                 {renderLink(
                   link,
-                  `nav-link-underline px-2.5 py-2 rounded-md text-[10.5px] font-bold tracking-[1px] uppercase transition-colors duration-200 ${
+                  `nav-link-underline block whitespace-nowrap px-2 py-2 rounded-md text-[10.5px] font-bold tracking-[1px] uppercase transition-colors duration-200 ${
                     isActive(link.href)
                       ? 'text-primary bg-orange-soft'
                       : 'text-muted-foreground hover:text-primary hover:bg-orange-soft'
@@ -108,10 +108,10 @@ export default function Navbar() {
             <button onClick={toggle} className="w-9 h-9 rounded-full border border-border flex items-center justify-center text-muted-foreground transition-all duration-250 hover:border-primary hover:text-primary hover:bg-orange-soft shrink-0" aria-label="Toggle dark mode">
               {isDark ? <Sun size={16} /> : <Moon size={16} />}
             </button>
-            <Link to="/register" className="hidden lg:inline-block btn-solid-custom text-[10.5px] tracking-[2px] ml-2">
+            <Link to="/register" className="hidden xl:inline-block whitespace-nowrap btn-solid-custom text-[10.5px] tracking-[2px] ml-2">
               Register
             </Link>
-            <button className="lg:hidden w-9 h-9 rounded-md border border-border flex items-center justify-center text-foreground transition-colors hover:border-primary hover:text-primary shrink-0" onClick={() => setMobileOpen(!mobileOpen)} aria-label={mobileOpen ? 'Close menu' : 'Open menu'}>
+            <button className="xl:hidden w-9 h-9 rounded-md border border-border flex items-center justify-center text-foreground transition-colors hover:border-primary hover:text-primary shrink-0" onClick={() => setMobileOpen(!mobileOpen)} aria-label={mobileOpen ? 'Close menu' : 'Open menu'}>
               {mobileOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
@@ -120,14 +120,14 @@ export default function Navbar() {
 
       {/* Mobile overlay */}
       <div
-        className={`fixed inset-0 z-[998] bg-foreground/20 backdrop-blur-sm transition-opacity duration-300 lg:hidden ${
+        className={`fixed inset-0 z-[998] bg-foreground/20 backdrop-blur-sm transition-opacity duration-300 xl:hidden ${
           mobileOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
         onClick={() => setMobileOpen(false)}
       />
 
       {/* Mobile menu */}
-      <div className={`fixed top-[70px] left-0 right-0 z-[998] border-b border-border bg-card transition-all duration-300 lg:hidden ${mobileOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-3 pointer-events-none'}`}>
+      <div className={`fixed top-[70px] left-0 right-0 z-[998] border-b border-border bg-card transition-all duration-300 xl:hidden ${mobileOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-3 pointer-events-none'}`}>
         <div className="flex flex-col py-3 px-5 max-h-[calc(100dvh-70px)] overflow-y-auto overscroll-contain">
           {navLinks.map((link, i) => (
             <div key={link.href} className={`py-3.5 ${i < navLinks.length - 1 ? 'border-b border-border/60' : ''}`} style={{ animationDelay: `${i * 50}ms` }}>
