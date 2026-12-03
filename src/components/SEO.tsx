@@ -15,6 +15,12 @@ export interface SEOProps {
   type?: string;
   /** JSON-LD structured data to inject */
   jsonLd?: Record<string, any> | Record<string, any>[];
+  /** Alt text and pixel size of the og:image (helps WhatsApp/Facebook render it). */
+  imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  /** Extra Open Graph properties, e.g. { 'book:author': '…' }. Removed on unmount. */
+  ogProperties?: Record<string, string>;
 }
 
 const SITE_URL = 'https://cherubscove.net';
@@ -32,10 +38,16 @@ export default function SEO({
   image,
   type = 'website',
   jsonLd,
+  imageAlt,
+  imageWidth,
+  imageHeight,
+  ogProperties,
 }: SEOProps) {
   const settings = useSiteSettings();
   const location = useLocation();
-  const jsonLdRef = useRef<HTMLScriptElement | null>(null);
+  const jsonLdRef = useRef<HTMLScriptElement[]>([]);
+  const jsonLdKey = jsonLd ? JSON.stringify(jsonLd) : '';
+  const ogKey = JSON.stringify({ imageAlt, imageWidth, imageHeight, ogProperties });
 
   const defaultTitle = getSetting(settings, 'seo_default_title', SITE_NAME);
   const defaultDescription = getSetting(
@@ -69,10 +81,8 @@ export default function SEO({
     };
 
     // Remove existing JSON-LD script if any
-    if (jsonLdRef.current) {
-      jsonLdRef.current.remove();
-      jsonLdRef.current = null;
-    }
+    jsonLdRef.current.forEach((el) => el.remove());
+    jsonLdRef.current = [];
 
     // --- Title ---
     document.title = effectiveTitle;
@@ -87,6 +97,17 @@ export default function SEO({
     setMeta('og:image', effectiveImage, 'og:image');
     setMeta('og:type', type, 'og:type');
     setMeta('og:site_name', SITE_NAME, 'og:site_name');
+    setMeta('og:locale', 'en_NG', 'og:locale');
+
+    // Page-specific extras (image details, book:* etc.), removed again on unmount.
+    const extras: Record<string, string> = {
+      ...(imageAlt && { 'og:image:alt': imageAlt }),
+      ...(imageWidth && { 'og:image:width': String(imageWidth) }),
+      ...(imageHeight && { 'og:image:height': String(imageHeight) }),
+      ...ogProperties,
+    };
+    Object.entries(extras).forEach(([prop, content]) => setMeta(prop, content, prop));
+    if (imageAlt) setMeta('twitter:image:alt', imageAlt);
 
     // --- Twitter Card ---
     setMeta('twitter:card', 'summary_large_image');
@@ -112,7 +133,7 @@ export default function SEO({
         script.type = 'application/ld+json';
         script.textContent = JSON.stringify(data);
         frag.appendChild(script);
-        jsonLdRef.current = script;
+        jsonLdRef.current.push(script);
       }
       document.head.appendChild(frag);
     }
@@ -120,10 +141,10 @@ export default function SEO({
     // Cleanup
     return () => {
       // Title is restored by the next SEO mount automatically
-      if (jsonLdRef.current) {
-        jsonLdRef.current.remove();
-        jsonLdRef.current = null;
-      }
+      jsonLdRef.current.forEach((el) => el.remove());
+      jsonLdRef.current = [];
+      Object.keys(extras).forEach((prop) => document.querySelector(`meta[property="${prop}"]`)?.remove());
+      if (imageAlt) document.querySelector('meta[name="twitter:image:alt"]')?.remove();
     };
   }, [
     effectiveTitle,
@@ -131,7 +152,8 @@ export default function SEO({
     effectiveImage,
     effectiveUrl,
     type,
-    jsonLd,
+    jsonLdKey,
+    ogKey,
   ]);
 
   // This component does not render any visible UI

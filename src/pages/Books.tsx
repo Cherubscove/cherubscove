@@ -19,8 +19,14 @@ export default function BooksPage() {
     <>
       <SEO
         title="Books by Jesse Falodun — Cherubs Cove"
-        description="Books written by Jesse Falodun, convener of the International Quivers Conference. Order Offense Dey Off Sense."
+        description="Books by Jesse Falodun, convener of the International Quivers Conference. New release: Offense Dey Off Sense. Order your hard copy today."
         path="/books"
+        {...(featured?.shareImage && {
+          image: `https://cherubscove.net${featured.shareImage}`,
+          imageAlt: `${featured.title} by Jesse Falodun — book cover`,
+          imageWidth: 1200,
+          imageHeight: 630,
+        })}
         jsonLd={breadcrumbJsonLd([{ name: 'Home', url: '/' }, { name: 'Books', url: '/books' }])}
       />
       <Navbar />

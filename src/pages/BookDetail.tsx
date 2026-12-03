@@ -17,6 +17,7 @@ import NotFound from './NotFound';
 
 // Fallback when a book has no account of its own.
 const DEFAULT_BANK = { bank: 'Ecobank', accountName: 'Cherubs Cove', accountNumber: '0250139663' };
+const SITE_URL = 'https://cherubscove.net';
 const naira = (n: number) => `₦${n.toLocaleString('en-NG')}`;
 
 const emptyForm = {
@@ -315,14 +316,48 @@ export default function BookDetailPage() {
   return (
     <>
       <SEO
-        title={`${book.title} by Jesse Falodun — Cherubs Cove`}
-        description={`${book.tagline} ${preorder ? 'Pre-order your copy today.' : takesOrders(status) ? 'Order your copy today.' : ''}`.trim()}
+        title={`${book.title} by Jesse Falodun — ${preorder ? 'Pre-order' : takesOrders(status) ? 'Order' : 'Get'} Your Copy`}
+        description={book.seoDescription ?? book.tagline}
         path={`/books/${book.slug}`}
-        image={book.cover ? new URL(book.cover, 'https://cherubscove.net').href : undefined}
+        image={`${SITE_URL}${book.shareImage ?? book.cover ?? ''}`}
+        imageAlt={`${book.title} by Jesse Falodun — book cover`}
+        {...(book.shareImage && { imageWidth: 1200, imageHeight: 630 })}
         type="book"
+        ogProperties={{
+          'book:author': `${SITE_URL}/about-jesse`,
+          ...(book.releaseDate && { 'book:release_date': book.releaseDate }),
+          'book:tag': 'Christian living',
+        }}
         jsonLd={[
-          breadcrumbJsonLd([{ name: 'Home', url: '/' }, { name: 'Books', url: '/books' }, { name: book.title, url: `/books/${book.slug}` }]),
-          { '@context': 'https://schema.org', '@type': 'Book', name: book.title, author: { '@type': 'Person', name: 'Jesse Falodun' }, ...(book.cover && { image: book.cover }), ...(book.releaseDate && { datePublished: book.releaseDate }) },
+          breadcrumbJsonLd([
+            { name: 'Home', url: '/' },
+            { name: 'Books', url: '/books' },
+            { name: book.title, url: `/books/${book.slug}` },
+          ]),
+          {
+            '@context': 'https://schema.org',
+            '@type': 'Book',
+            name: book.title,
+            ...(book.subtitle && { alternativeHeadline: book.subtitle }),
+            description: book.description.join(' '),
+            url: `${SITE_URL}/books/${book.slug}`,
+            inLanguage: 'en',
+            author: { '@type': 'Person', name: 'Jesse Falodun', url: `${SITE_URL}/about-jesse` },
+            ...(book.foreword && { contributor: { '@type': 'Person', name: book.foreword, roleName: 'Foreword' } }),
+            ...(book.publisher && { publisher: { '@type': 'Organization', name: book.publisher } }),
+            ...((book.shareImage || book.cover) && { image: `${SITE_URL}${book.shareImage ?? book.cover}` }),
+            ...(book.releaseDate && { datePublished: book.releaseDate.slice(0, 10) }),
+            ...(book.priceNaira && takesOrders(status) && {
+              offers: {
+                '@type': 'Offer',
+                price: book.priceNaira,
+                priceCurrency: 'NGN',
+                availability: preorder ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
+                url: `${SITE_URL}/books/${book.slug}`,
+                seller: { '@type': 'Organization', name: book.publisher ?? 'Cherubs Cove Ministry' },
+              },
+            }),
+          },
         ]}
       />
       <Navbar />

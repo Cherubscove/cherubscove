@@ -27,6 +27,10 @@ export interface Book {
   /** External store link for books already on sale elsewhere. */
   buyUrl?: string;
   publisher?: string;
+  /** 1200×630 link-preview image in /public (absolute path), for WhatsApp/Facebook/X. */
+  shareImage?: string;
+  /** Search/social description, ~150 characters. Falls back to the tagline. */
+  seoDescription?: string;
   /** Account buyers transfer to for this book. */
   bank?: { bank: string; accountName: string; accountNumber: string };
   foreword?: string;
@@ -50,6 +54,9 @@ export const books: Book[] = [
     releaseDate: '2026-12-04T11:00:00+01:00',
     priceNaira: 5500,
     formats: ['Hard copy'],
+    shareImage: '/books/offense-dey-off-sense-og.png',
+    seoDescription:
+      'Offense Dey Off Sense by Jesse Falodun: a biblical and psychological guide to handling offense for lasting resolution. Order your hard copy for ₦5,500.',
     bank: { bank: 'WEMA', accountName: 'Lohbahtahn Xpressionz', accountNumber: '0127264219' },
     publisher: 'Lohbahtahn Xpressionz',
   },

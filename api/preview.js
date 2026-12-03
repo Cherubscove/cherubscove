@@ -31,6 +31,29 @@ const PAGE_META = [
     desc: 'Download sermon audio, video teachings, and study documents from Cherubs Cove Ministry and the International Quivers Conference.',
   },
   {
+    match: (p) => p === '/books/offense-dey-off-sense',
+    title: 'Offense Dey Off Sense by Jesse Falodun — Order Your Copy',
+    desc: 'Offense Dey Off Sense by Jesse Falodun: a biblical and psychological guide to handling offense for lasting resolution. Order your hard copy for ₦5,500.',
+    image: SITE_URL + '/books/offense-dey-off-sense-og.png',
+    imageWidth: 1200,
+    imageHeight: 630,
+    imageAlt: 'Offense Dey Off Sense by Jesse Falodun — book cover',
+    type: 'book',
+    extra: {
+      'book:author': SITE_URL + '/about-jesse',
+      'book:release_date': '2026-12-04T11:00:00+01:00',
+    },
+  },
+  {
+    match: (p) => p === '/books',
+    title: 'Books by Jesse Falodun — Cherubs Cove Ministry',
+    desc: 'Books by Jesse Falodun, convener of the International Quivers Conference. New release: Offense Dey Off Sense. Order your hard copy today.',
+    image: SITE_URL + '/books/offense-dey-off-sense-og.png',
+    imageWidth: 1200,
+    imageHeight: 630,
+    imageAlt: 'Offense Dey Off Sense by Jesse Falodun — book cover',
+  },
+  {
     match: (p) => p.startsWith('/connect'),
     title: 'Connect — Cherubs Cove Ministry',
     desc: 'Get in touch with Cherubs Cove Ministry. Subscribe to our newsletter, follow us on social media, or send us a message.',
@@ -51,16 +74,27 @@ function getMeta(path) {
   const normalized = path.split('?')[0].replace(/\/+$/, '') || '/';
   for (const page of PAGE_META) {
     if (page.match(normalized)) {
-      return { title: page.title, desc: page.desc, image: DEFAULT_IMAGE };
+      return { type: 'website', extra: {}, ...page, image: page.image || DEFAULT_IMAGE };
     }
   }
-  return { title: DEFAULT_TITLE, desc: DEFAULT_DESC, image: DEFAULT_IMAGE };
+  return { title: DEFAULT_TITLE, desc: DEFAULT_DESC, image: DEFAULT_IMAGE, type: 'website', extra: {} };
 }
+
+const esc = (v) =>
+  String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 module.exports = function handler(req, res) {
   const path = req.url || '/';
-  const meta = getMeta(path);
-  const url = SITE_URL + (path.split('?')[0] || '/');
+  const m = getMeta(path);
+  const meta = { ...m, title: esc(m.title), desc: esc(m.desc), image: esc(m.image) };
+  const url = esc(SITE_URL + (path.split('?')[0] || '/'));
+  const extraTags = [
+    m.imageWidth && `<meta property="og:image:width" content="${m.imageWidth}"/>`,
+    m.imageHeight && `<meta property="og:image:height" content="${m.imageHeight}"/>`,
+    m.imageAlt && `<meta property="og:image:alt" content="${esc(m.imageAlt)}"/>`,
+    m.imageAlt && `<meta name="twitter:image:alt" content="${esc(m.imageAlt)}"/>`,
+    ...Object.entries(m.extra || {}).map(([k, v]) => `<meta property="${esc(k)}" content="${esc(v)}"/>`),
+  ].filter(Boolean).join('\n');
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.status(200).send(`<!doctype html>
@@ -70,12 +104,14 @@ module.exports = function handler(req, res) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>${meta.title}</title>
 <meta name="description" content="${meta.desc}"/>
-<meta property="og:type" content="website"/>
+<meta property="og:type" content="${esc(m.type)}"/>
+<meta property="og:locale" content="en_NG"/>
 <meta property="og:title" content="${meta.title}"/>
 <meta property="og:description" content="${meta.desc}"/>
 <meta property="og:url" content="${url}"/>
 <meta property="og:image" content="${meta.image}"/>
 <meta property="og:site_name" content="Cherubs Cove Ministry — The Making Place"/>
+${extraTags}
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="${meta.title}"/>
 <meta name="twitter:description" content="${meta.desc}"/>
