@@ -10,6 +10,7 @@ const navLinks = [
   { label: 'Events & Conferences', href: '/events-conferences' },
   { label: 'Gallery', href: '/past-conferences' },
   { label: 'Jesse Falodun', href: '/about-jesse' },
+  { label: 'Books', href: '/books' },
   { label: 'Downloads', href: '/downloads' },
   { label: 'Connect', href: '/connect' },
   { label: 'Support', href: '/support' },
@@ -41,6 +42,7 @@ export default function Navbar() {
   const isActive = (href: string) => {
     if (href === '/') return location.pathname === '/';
     if (href.startsWith('/#')) return location.pathname === '/';
+    if (href === '/books') return location.pathname.startsWith('/books');
     return location.pathname === href;
   };
 

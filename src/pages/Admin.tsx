@@ -5,13 +5,14 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ScrollToTop from '@/components/ScrollToTop';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import PreordersTab from '@/components/admin/PreordersTab';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import {
-  Sparkles, Calendar, Download, Image, Settings, Users, LogOut, Plus, Trash2, Edit2, Save, X, Eye, EyeOff, FileDown, ArrowUpDown, ClipboardList, FileText, ToggleLeft, ToggleRight, CheckSquare, Square, FolderInput, Star, RefreshCw, Mail, Send, History, BarChart3, Search,
+  Sparkles, Calendar, Download, Image, Settings, Users, LogOut, Plus, Trash2, Edit2, Save, X, Eye, EyeOff, FileDown, ArrowUpDown, ClipboardList, FileText, ToggleLeft, ToggleRight, CheckSquare, Square, FolderInput, Star, RefreshCw, Mail, Send, History, BarChart3, Search, BookOpen,
 } from 'lucide-react';
 import FormFieldBuilder from '@/components/admin/FormFieldBuilder';
 import HeroSlidesManager from '@/components/admin/HeroSlidesManager';
@@ -2100,6 +2101,7 @@ export default function AdminPage() {
             <TabsTrigger value="downloads" className="data-[state=active]:bg-[#E8620A] data-[state=active]:text-white text-[#B5A898] text-xs md:text-sm whitespace-nowrap"><Download size={12} className="mr-1 md:mr-1.5 shrink-0" />Downloads</TabsTrigger>
             <TabsTrigger value="gallery" className="data-[state=active]:bg-[#E8620A] data-[state=active]:text-white text-[#B5A898] text-xs md:text-sm whitespace-nowrap"><Image size={12} className="mr-1 md:mr-1.5 shrink-0" />Gallery</TabsTrigger>
             <TabsTrigger value="registrations" className="data-[state=active]:bg-[#E8620A] data-[state=active]:text-white text-[#B5A898] text-xs md:text-sm whitespace-nowrap"><ClipboardList size={12} className="mr-1 md:mr-1.5 shrink-0" />Registrations</TabsTrigger>
+            <TabsTrigger value="preorders" className="data-[state=active]:bg-[#E8620A] data-[state=active]:text-white text-[#B5A898] text-xs md:text-sm whitespace-nowrap"><BookOpen size={12} className="mr-1 md:mr-1.5 shrink-0" />Pre-orders</TabsTrigger>
             <TabsTrigger value="newsletter" className="data-[state=active]:bg-[#E8620A] data-[state=active]:text-white text-[#B5A898] text-xs md:text-sm whitespace-nowrap"><Mail size={12} className="mr-1 md:mr-1.5 shrink-0" />Newsletter</TabsTrigger>
             <TabsTrigger value="content" className="data-[state=active]:bg-[#E8620A] data-[state=active]:text-white text-[#B5A898] text-xs md:text-sm whitespace-nowrap"><FileText size={12} className="mr-1 md:mr-1.5 shrink-0" />Content</TabsTrigger>
             <TabsTrigger value="analytics" className="data-[state=active]:bg-[#E8620A] data-[state=active]:text-white text-[#B5A898] text-xs md:text-sm whitespace-nowrap"><BarChart3 size={12} className="mr-1 md:mr-1.5 shrink-0" />Analytics</TabsTrigger>
@@ -3169,6 +3171,10 @@ export default function AdminPage() {
 
 
           {/* ── Registrations Tab ─────────────────────────────────────────── */}
+          <TabsContent value="preorders">
+            <PreordersTab adminEmail={session?.user?.email ?? ''} />
+          </TabsContent>
+
           <TabsContent value="registrations" className="space-y-4">
             {!regSelectedGroupKey ? (
               <>

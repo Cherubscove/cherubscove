@@ -1,0 +1,62 @@
+import offenseCover from '@/assets/books/offense-dey-off-sense.png';
+
+/**
+ * Jesse Falodun's books.
+ *
+ * TODO: add Jesse's other titles when provided.
+ * Covers live in src/assets/books/ (or use a hosted URL).
+ */
+export type BookStatus = 'preorder' | 'available' | 'coming-soon';
+
+export interface Book {
+  slug: string;
+  title: string;
+  subtitle?: string;
+  status: BookStatus;
+  /** Cover image URL; a styled placeholder is shown when empty. */
+  cover?: string;
+  /** One-line hook for cards. */
+  tagline: string;
+  /** Paragraphs shown on the book's page. */
+  description: string[];
+  /** ISO date or date-time, e.g. "2027-01-15". */
+  releaseDate?: string;
+  /** Price per copy in Naira; leave undefined until confirmed. */
+  priceNaira?: number;
+  formats: string[];
+  /** External store link for books already on sale elsewhere. */
+  buyUrl?: string;
+  publisher?: string;
+  foreword?: string;
+}
+
+export const books: Book[] = [
+  {
+    slug: 'offense-dey-off-sense',
+    title: 'Offense Dey Off Sense',
+    subtitle: 'A Biblical and Psychological Analysis of Offenses, Their Mechanics, and How to Handle Them for Lasting Resolution',
+    status: 'preorder',
+    cover: offenseCover,
+    foreword: 'Prophet Cherub Obadare',
+    tagline: 'When offense takes hold, wisdom goes offline.',
+    description: [
+      'In a fast-paced world of delicate relationships, offense has become a quiet yet destructive force. Often dismissed as minor hurt feelings, its real consequence is far more severe: when offense takes hold, wisdom goes offline.',
+      'As the West African street parlance "Offense dey off sense" accurately diagnoses, offense triggers a biological, psychological, and spiritual hijack. Threat-response mechanisms override executive logic, forcing clarity to yield to survival and reason to surrender to defense.',
+      'In this groundbreaking 12-chapter masterclass, creative strategist and author Jesse Falodun fuses biblical theology, neurobiology, and psychoanalysis into a practical blueprint for mastering internal governance and building unshakeable emotional resilience.',
+    ],
+    // Launch time from the Mura listing, assumed West Africa Time.
+    releaseDate: '2026-12-04T11:00:00+01:00',
+    priceNaira: 3500,
+    formats: ['Paperback'],
+    publisher: 'Lohbahtahn Xpressionz',
+  },
+  // Add Jesse's other books here.
+];
+
+export const getBook = (slug: string) => books.find((b) => b.slug === slug);
+
+export const statusLabel: Record<BookStatus, string> = {
+  preorder: 'Pre-order now',
+  available: 'Available',
+  'coming-soon': 'Coming soon',
+};

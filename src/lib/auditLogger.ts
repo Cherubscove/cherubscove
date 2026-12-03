@@ -46,6 +46,9 @@ export const AUDIT_ACTIONS = {
   // Registration
   REGISTRATION_DELETED: 'registration.deleted',
 
+  // Book pre-orders
+  PREORDER_STATUS_UPDATED: 'preorder.status_updated',
+
   // Developer / Console
   DEVELOPER_MODE_TOGGLED: 'developer_mode.toggled',
   CONSOLE_LOGGING_TOGGLED: 'console_logging.toggled',
