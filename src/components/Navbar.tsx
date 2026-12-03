@@ -75,7 +75,7 @@ export default function Navbar() {
   return (
     <>
       <nav
-        className={`fixed top-0 w-full z-[999] backdrop-blur-[20px] border-b transition-all duration-300 ${
+        className={`fixed top-0 w-full z-[999] border-b transition-all duration-300 ${
           scrolled ? 'border-border shadow-[var(--shadow-base)]' : 'border-transparent'
         }`}
         style={{ background: `hsl(var(--nav-bg))` }}
