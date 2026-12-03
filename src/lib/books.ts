@@ -27,6 +27,8 @@ export interface Book {
   /** External store link for books already on sale elsewhere. */
   buyUrl?: string;
   publisher?: string;
+  /** Account buyers transfer to for this book. */
+  bank?: { bank: string; accountName: string; accountNumber: string };
   foreword?: string;
 }
 
@@ -46,8 +48,9 @@ export const books: Book[] = [
     ],
     // Launch time from the Mura listing, assumed West Africa Time.
     releaseDate: '2026-12-04T11:00:00+01:00',
-    priceNaira: 3500,
-    formats: ['Paperback'],
+    priceNaira: 5500,
+    formats: ['Hard copy'],
+    bank: { bank: 'WEMA', accountName: 'Lohbahtahn Xpressionz', accountNumber: '0127264219' },
     publisher: 'Lohbahtahn Xpressionz',
   },
   // Add Jesse's other books here.

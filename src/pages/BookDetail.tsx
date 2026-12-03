@@ -15,7 +15,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { getBook, statusLabel, type Book } from '@/lib/books';
 import NotFound from './NotFound';
 
-const BANK = { bank: 'Ecobank', accountName: 'Cherubs Cove', accountNumber: '0250139663' };
+// Fallback when a book has no account of its own.
+const DEFAULT_BANK = { bank: 'Ecobank', accountName: 'Cherubs Cove', accountNumber: '0250139663' };
 const naira = (n: number) => `₦${n.toLocaleString('en-NG')}`;
 
 const emptyForm = {
@@ -54,8 +55,8 @@ function Countdown({ to }: { to: string }) {
 const MAX_RECEIPT_BYTES = 5 * 1024 * 1024;
 const RECEIPT_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'application/pdf'];
 
-function BankDetails() {
-  const rows = { Bank: BANK.bank, 'Account name': BANK.accountName, 'Account number': BANK.accountNumber };
+function BankDetails({ account }: { account: NonNullable<Book['bank']> }) {
+  const rows = { Bank: account.bank, 'Account name': account.accountName, 'Account number': account.accountNumber };
   return (
     <dl className="rounded-lg border border-border divide-y divide-border">
       {Object.entries(rows).map(([k, v]) => (
@@ -258,7 +259,7 @@ function PreorderForm({ book }: { book: Book }) {
           <span className="font-heading text-2xl text-primary">{total ? naira(total) : '—'}</span>
         </div>
         <p className="text-xs text-muted-foreground">Transfer the amount to the account below, then upload your receipt.</p>
-        <BankDetails />
+        <BankDetails account={book.bank ?? DEFAULT_BANK} />
       </div>
 
       <div className="space-y-1.5">
