@@ -12,7 +12,7 @@ import BookCover from '@/components/books/BookCover';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { getBook, statusLabel, type Book } from '@/lib/books';
+import { effectiveStatus, getBook, statusLabel, takesOrders, type Book } from '@/lib/books';
 import NotFound from './NotFound';
 
 // Fallback when a book has no account of its own.
@@ -77,7 +77,7 @@ function BankDetails({ account }: { account: NonNullable<Book['bank']> }) {
   );
 }
 
-function PreorderForm({ book }: { book: Book }) {
+function OrderForm({ book, preorder }: { book: Book; preorder: boolean }) {
   const [form, setForm] = useState({ ...emptyForm, format: book.formats[0] ?? '' });
   const [receipt, setReceipt] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -166,7 +166,7 @@ function PreorderForm({ book }: { book: Book }) {
         },
       }).catch(() => {});
     } catch {
-      toast.error('Your pre-order could not be sent. Please try again.');
+      toast.error(`Your ${preorder ? 'pre-order' : 'order'} could not be sent. Please try again.`);
     } finally {
       setSubmitting(false);
     }
@@ -176,7 +176,7 @@ function PreorderForm({ book }: { book: Book }) {
     return (
       <div className="rounded-2xl border border-border bg-card p-8 text-center">
         <CheckCircle2 size={40} className="mx-auto text-primary mb-4" />
-        <h3 className="font-heading text-2xl mb-2 text-foreground">Pre-order received</h3>
+        <h3 className="font-heading text-2xl mb-2 text-foreground">{preorder ? 'Pre-order received' : 'Order received'}</h3>
         <p className="body-text">
           Thank you, {form.full_name.trim().split(' ')[0]}. We’ll confirm your payment and reach you on{' '}
           {form.phone} or {form.email} about your {form.quantity > 1 ? `${form.quantity} copies` : 'copy'}.
@@ -188,7 +188,7 @@ function PreorderForm({ book }: { book: Book }) {
   return (
     <form onSubmit={handleSubmit} className="rounded-2xl border border-border bg-card p-6 md:p-8 space-y-6">
       <div>
-        <h3 className="font-heading text-2xl text-foreground">Pre-order your copy</h3>
+        <h3 className="font-heading text-2xl text-foreground">{preorder ? 'Pre-order your copy' : 'Order your copy'}</h3>
         <p className="text-sm text-muted-foreground mt-1">
           {book.formats.join(', ')}{book.priceNaira && <> · {naira(book.priceNaira)} per copy</>}
         </p>
@@ -283,7 +283,7 @@ function PreorderForm({ book }: { book: Book }) {
       <button type="submit" disabled={submitting}
         className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60 transition-colors">
         {submitting && <Loader2 size={16} className="animate-spin" />}
-        {submitting ? 'Sending…' : 'Place pre-order'}
+        {submitting ? 'Sending…' : preorder ? 'Place pre-order' : 'Place order'}
       </button>
     </form>
   );
@@ -293,7 +293,20 @@ export default function BookDetailPage() {
   const { slug = '' } = useParams();
   const ref = useScrollReveal();
   const book = getBook(slug);
+  const [now, setNow] = useState(Date.now());
+
+  // Flip from pre-order to available at the release time, even if the page is open.
+  useEffect(() => {
+    if (!book?.releaseDate) return;
+    const wait = new Date(book.releaseDate).getTime() - Date.now();
+    if (wait <= 0 || wait > 2 ** 31 - 1) return;
+    const id = setTimeout(() => setNow(Date.now()), wait + 500);
+    return () => clearTimeout(id);
+  }, [book?.releaseDate]);
+
   if (!book) return <NotFound />;
+  const status = effectiveStatus(book, now);
+  const preorder = status === 'preorder';
 
   const release = book.releaseDate
     ? new Date(book.releaseDate).toLocaleDateString('en-NG', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Lagos' })
@@ -303,7 +316,7 @@ export default function BookDetailPage() {
     <>
       <SEO
         title={`${book.title} by Jesse Falodun — Cherubs Cove`}
-        description={`${book.tagline} ${book.status === 'preorder' ? 'Pre-order your copy today.' : ''}`.trim()}
+        description={`${book.tagline} ${preorder ? 'Pre-order your copy today.' : takesOrders(status) ? 'Order your copy today.' : ''}`.trim()}
         path={`/books/${book.slug}`}
         image={book.cover ? new URL(book.cover, 'https://cherubscove.net').href : undefined}
         type="book"
@@ -330,7 +343,7 @@ export default function BookDetailPage() {
             <div className="space-y-8">
               <div className="reveal">
                 <span className="inline-block text-[10px] font-bold tracking-[3px] uppercase text-primary mb-4">
-                  {statusLabel[book.status]}{release && ` · Releases ${release}`}
+                  {statusLabel[status]}{release && preorder && ` · Releases ${release}`}
                 </span>
                 <h1 className="font-heading text-[clamp(36px,5.5vw,64px)] leading-[1.05] text-foreground">{book.title}</h1>
                 {book.subtitle && <p className="font-heading italic text-xl text-muted-foreground mt-2">{book.subtitle}</p>}
@@ -340,14 +353,14 @@ export default function BookDetailPage() {
                   {book.publisher && <> · {book.publisher}</>}
                   {book.formats.length > 0 && <> · {book.formats.join(', ')}</>}
                 </p>
-                {book.releaseDate && book.status === 'preorder' && <div className="mt-6"><Countdown to={book.releaseDate} /></div>}
+                {book.releaseDate && preorder && <div className="mt-6"><Countdown to={book.releaseDate} /></div>}
               </div>
               <div className="reveal space-y-4">
                 {book.description.map((p, i) => <p key={i} className="body-text">{p}</p>)}
               </div>
               <div className="reveal">
-                {book.status === 'preorder' && <PreorderForm book={book} />}
-                {book.status === 'available' && book.buyUrl && (
+                {takesOrders(status) && <OrderForm book={book} preorder={preorder} />}
+                {!takesOrders(status) && book.buyUrl && (
                   <a href={book.buyUrl} target="_blank" rel="noopener noreferrer"
                     className="inline-flex rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
                     Get this book

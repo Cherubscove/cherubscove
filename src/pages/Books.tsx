@@ -6,18 +6,20 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ScrollToTop from '@/components/ScrollToTop';
 import BookCover from '@/components/books/BookCover';
-import { books, statusLabel } from '@/lib/books';
+import { books, effectiveStatus, statusLabel } from '@/lib/books';
 
 export default function BooksPage() {
   const ref = useScrollReveal();
+  // Feature the newest book still on pre-order, or the one just released.
   const featured = books.find((b) => b.status === 'preorder');
+  const featuredStatus = featured && effectiveStatus(featured);
   const rest = books.filter((b) => b !== featured);
 
   return (
     <>
       <SEO
         title="Books by Jesse Falodun — Cherubs Cove"
-        description="Books written by Jesse Falodun, convener of the International Quivers Conference. Pre-order Offense Dey Off Sense."
+        description="Books written by Jesse Falodun, convener of the International Quivers Conference. Order Offense Dey Off Sense."
         path="/books"
         jsonLd={breadcrumbJsonLd([{ name: 'Home', url: '/' }, { name: 'Books', url: '/books' }])}
       />
@@ -40,7 +42,7 @@ export default function BooksPage() {
               </Link>
               <div>
                 <span className="inline-block text-[10px] font-bold tracking-[3px] uppercase text-primary mb-4">
-                  New release · {statusLabel[featured.status]}
+                  New release · {statusLabel[featuredStatus!]}
                 </span>
                 <h2 className="font-heading text-[clamp(32px,5vw,56px)] leading-[1.05] mb-4 text-foreground">
                   {featured.title}
@@ -50,7 +52,7 @@ export default function BooksPage() {
                   to={`/books/${featured.slug}`}
                   className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
                 >
-                  Pre-order your copy <ArrowRight size={16} />
+                  {featuredStatus === 'preorder' ? 'Pre-order your copy' : 'Order your copy'} <ArrowRight size={16} />
                 </Link>
               </div>
             </div>
@@ -66,7 +68,7 @@ export default function BooksPage() {
                   <Link key={book.slug} to={`/books/${book.slug}`} className="group reveal">
                     <BookCover book={book} className="transition-transform group-hover:-translate-y-1" />
                     <h3 className="mt-4 font-heading text-lg text-foreground">{book.title}</h3>
-                    <p className="text-xs text-muted-foreground">{statusLabel[book.status]}</p>
+                    <p className="text-xs text-muted-foreground">{statusLabel[effectiveStatus(book)]}</p>
                   </Link>
                 ))}
               </div>

@@ -58,8 +58,17 @@ export const books: Book[] = [
 
 export const getBook = (slug: string) => books.find((b) => b.slug === slug);
 
+/** A pre-order book becomes "available" once its release time has passed. */
+export const effectiveStatus = (book: Book, now = Date.now()): BookStatus =>
+  book.status === 'preorder' && book.releaseDate && new Date(book.releaseDate).getTime() <= now
+    ? 'available'
+    : book.status;
+
+/** Books that take orders through the site's own form. */
+export const takesOrders = (status: BookStatus) => status === 'preorder' || status === 'available';
+
 export const statusLabel: Record<BookStatus, string> = {
   preorder: 'Pre-order now',
-  available: 'Available',
+  available: 'Available now',
   'coming-soon': 'Coming soon',
 };
