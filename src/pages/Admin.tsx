@@ -3293,7 +3293,7 @@ export default function AdminPage() {
           </TabsContent>
 
           {/* ── Newsletter Tab ───────────────────────────────────────────── */}
-          <TabsContent value="live" className="space-y-4">
+          <TabsContent value="live" forceMount className="space-y-4 data-[state=inactive]:hidden">
             <LiveTab />
           </TabsContent>
 

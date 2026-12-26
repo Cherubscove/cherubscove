@@ -51,6 +51,16 @@ export default function AdminLive() {
   const [studioState, setStudioState] = useState<string | null>(null);
   const [replays, setReplays] = useState<Replay[]>([]);
 
+  // The studio carries the microphone audio: leaving or refreshing this page ends
+  // the broadcast, and its link works only once. Ask before the page closes.
+  const studioOpen = !!studioUrl && studioState !== 'ended' && studioState !== 'moved';
+  useEffect(() => {
+    if (!studioOpen) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [studioOpen]);
+
   // The studio frame reports its state with postMessage.
   useEffect(() => {
     const onMsg = (e: MessageEvent) => {
@@ -147,6 +157,11 @@ export default function AdminLive() {
             <Square size={14} /> End broadcast
           </button>
         </div>
+        {onAir && !studioUrl && (
+          <p className="text-xs text-amber-400 mt-3">
+            The broadcast is running from another window or device. You can still end it here.
+          </p>
+        )}
         <p className="text-[11px] text-[#6B5E50] mt-3">
           "Go live" opens the Seraphmedia studio below. Nothing goes on air until you press Start inside it. The studio link works once and expires after 15 minutes.
         </p>
@@ -154,6 +169,9 @@ export default function AdminLive() {
 
       {studioUrl && (
         <div className="rounded-xl border border-[#2A2520] bg-[#1A1814] p-5">
+          <p className="text-xs text-amber-400 mb-3">
+            Keep this page open while you're live. Refreshing, closing or leaving it ends the broadcast.
+          </p>
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold text-white">Studio</h3>
             {studioState && <span className="text-xs text-[#B5A898]">{STATE_LABELS[studioState] ?? studioState}</span>}
