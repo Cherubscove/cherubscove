@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { Radio, Square, Trash2, ExternalLink } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 import { useLiveChannel, OnAirBadge } from '@/components/SeraphmediaLive';
+import LiveChatBox from '@/components/LiveChatBox';
 
 const SM_API = 'https://www.seraphmedia.com.ng/api/v1';
 
@@ -171,6 +172,8 @@ export default function AdminLive() {
           </a>
         </div>
       )}
+
+      <LiveChatBox slug={slug} onAir={onAir} variant="admin" defaultName="Cherubs Cove" height={460} />
 
       <div className="rounded-xl border border-[#2A2520] bg-[#1A1814] p-5">
         <h3 className="text-sm font-semibold text-white mb-3">Recent replays</h3>

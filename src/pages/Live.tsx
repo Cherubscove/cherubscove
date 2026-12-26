@@ -5,7 +5,8 @@ import SEO, { breadcrumbJsonLd } from '@/components/SEO';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ScrollToTop from '@/components/ScrollToTop';
-import { useLiveChannel, LivePlayer, LiveChat, LiveReplays, OnAirBadge } from '@/components/SeraphmediaLive';
+import { useLiveChannel, LivePlayer, LiveReplays, OnAirBadge } from '@/components/SeraphmediaLive';
+import LiveChatBox from '@/components/LiveChatBox';
 
 export default function LivePage() {
   const ref = useScrollReveal();
@@ -56,7 +57,7 @@ export default function LivePage() {
                 </p>
               )}
             </div>
-            <LiveChat slug={slug} />
+            <LiveChatBox slug={slug} onAir={onAir} height={480} />
           </div>
         </section>
 
