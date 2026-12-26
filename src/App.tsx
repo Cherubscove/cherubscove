@@ -13,6 +13,7 @@ import EventsConferences from "./pages/EventsConferences.tsx";
 import PastConferences from "./pages/PastConferences.tsx";
 import GalleryDetail from "./pages/GalleryDetail.tsx";
 import Support from "./pages/Support.tsx";
+import Live from "./pages/Live.tsx";
 import Books from "./pages/Books.tsx";
 import BookDetail from "./pages/BookDetail.tsx";
 import Admin from "./pages/Admin.tsx";
@@ -120,6 +121,7 @@ const AppContent = () => {
         <Route path="/past-conferences" element={<PastConferences />} />
         <Route path="/past-conferences/:galleryId" element={<GalleryDetail />} />
         <Route path="/support" element={<Support />} />
+        <Route path="/live" element={<Live />} />
         <Route path="/books" element={<Books />} />
         <Route path="/books/:slug" element={<BookDetail />} />
         <Route path="/quiveradminconsole007" element={<Admin />} />

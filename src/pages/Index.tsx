@@ -6,6 +6,7 @@ import WelcomeSection from '@/components/WelcomeSection';
 import InfoStrip from '@/components/InfoStrip';
 import EventsPreview from '@/components/EventsPreview';
 import Footer from '@/components/Footer';
+import { LiveHomeSection } from '@/components/SeraphmediaLive';
 import ScrollToTop from '@/components/ScrollToTop';
 
 const Index = () => {
@@ -24,6 +25,7 @@ const Index = () => {
         <HeroSection />
         <WelcomeSection />
         <InfoStrip />
+        <LiveHomeSection />
         <EventsPreview />
       </main>
       <Footer />

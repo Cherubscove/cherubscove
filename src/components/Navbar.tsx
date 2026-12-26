@@ -10,6 +10,7 @@ const navLinks = [
   { label: 'Events & Conferences', href: '/events-conferences' },
   { label: 'Gallery', href: '/past-conferences' },
   { label: 'Jesse Falodun', href: '/about-jesse' },
+  { label: 'Live', href: '/live' },
   { label: 'Books', href: '/books' },
   { label: 'Downloads', href: '/downloads' },
   { label: 'Connect', href: '/connect' },

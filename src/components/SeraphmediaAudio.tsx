@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Headphones, Radio, Search, Play } from 'lucide-react';
+import { Headphones, Search, Play } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useSiteSettings, getSetting } from '@/hooks/useSiteSettings';
 
@@ -17,12 +17,6 @@ interface Track {
   published_at: string;
   url: string;
   embed_url: string;
-}
-
-interface LiveChannel {
-  name?: string;
-  on_air?: boolean;
-  url?: string;
 }
 
 const CACHE_KEY = 'sm_tracks_v2';
@@ -105,61 +99,6 @@ function TrackCard({ track }: { track: Track }) {
   );
 }
 
-export function SeraphmediaLive() {
-  const settings = useSiteSettings();
-  const slug = getSetting(settings, 'seraphmedia_live_slug', 'p-4c381392d7').trim();
-  const [channel, setChannel] = useState<LiveChannel | null>(null);
-
-  useEffect(() => {
-    if (!slug) { setChannel(null); return; }
-    let alive = true;
-    const check = () =>
-      fetch(`${API}/live/${encodeURIComponent(slug)}`)
-        .then((r) => (r.ok ? r.json() : null))
-        .then((j) => { if (alive) setChannel(j ? (j.data ?? j) : null); })
-        .catch(() => { if (alive) setChannel(null); });
-    check();
-    const id = setInterval(check, 60_000);
-    return () => { alive = false; clearInterval(id); };
-  }, [slug]);
-
-  if (!slug || !channel) return null;
-
-  return (
-    <div className="mb-12 reveal">
-      <div className="flex items-center gap-2 mb-4">
-        <Radio size={16} className={channel.on_air ? 'text-red-500 animate-pulse' : 'text-muted-foreground'} />
-        <h3 className="text-[10px] font-bold tracking-[3px] uppercase text-muted-foreground">
-          {channel.on_air ? 'Live now' : 'Live audio'}
-        </h3>
-      </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <iframe
-          src={`${SM}/embed/live/${encodeURIComponent(slug)}?theme=light`}
-          title="Live audio"
-          width="100%"
-          height={200}
-          loading="lazy"
-          style={{ border: 0 }}
-          allow="autoplay; encrypted-media"
-          className="rounded-2xl"
-        />
-        {channel.on_air && (
-          <iframe
-            src={`${SM}/embed/chat/${encodeURIComponent(slug)}?theme=light`}
-            title="Live chat"
-            width="100%"
-            height={440}
-            loading="lazy"
-            style={{ border: 0 }}
-            className="rounded-2xl"
-          />
-        )}
-      </div>
-    </div>
-  );
-}
-
 export default function SeraphmediaAudio() {
   const settings = useSiteSettings();
   const query = getSetting(settings, 'seraphmedia_artist_query', 'jefal, jesse falodun');
@@ -199,8 +138,6 @@ export default function SeraphmediaAudio() {
           Sermons, ministrations and spoken word, streamed from Seraphmedia.
         </p>
       </div>
-
-      <SeraphmediaLive />
 
       {error ? (
         <p className="text-sm text-muted-foreground">
