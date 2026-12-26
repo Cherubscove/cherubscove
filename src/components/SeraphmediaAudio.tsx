@@ -25,7 +25,7 @@ interface LiveChannel {
   url?: string;
 }
 
-const CACHE_KEY = 'sm_tracks_v1';
+const CACHE_KEY = 'sm_tracks_v2';
 const CACHE_MS = 6 * 60 * 60 * 1000; // Seraphmedia asks callers to cache answers.
 
 // Fetch every page of a search, since the API caps a page at 50.
@@ -49,7 +49,12 @@ async function loadTracks(query: string): Promise<Track[]> {
       if (c.q === query && Date.now() - c.at < CACHE_MS) return c.tracks;
     }
   } catch { /* ignore bad cache */ }
-  const tracks = await fetchTracks(query);
+  // The setting holds comma-separated search words; merge them, skipping duplicates.
+  const words = query.split(',').map((w) => w.trim()).filter(Boolean);
+  const lists = await Promise.all(words.map(fetchTracks));
+  const bySlug = new Map<string, Track>();
+  for (const t of lists.flat()) if (!bySlug.has(t.slug)) bySlug.set(t.slug, t);
+  const tracks = [...bySlug.values()].sort((a, b) => b.published_at.localeCompare(a.published_at));
   try { localStorage.setItem(CACHE_KEY, JSON.stringify({ q: query, at: Date.now(), tracks })); } catch { /* full storage */ }
   return tracks;
 }
@@ -157,7 +162,7 @@ export function SeraphmediaLive() {
 
 export default function SeraphmediaAudio() {
   const settings = useSiteSettings();
-  const query = getSetting(settings, 'seraphmedia_artist_query', 'jefal');
+  const query = getSetting(settings, 'seraphmedia_artist_query', 'jefal, jesse falodun');
   const [tracks, setTracks] = useState<Track[] | null>(null);
   const [error, setError] = useState(false);
   const [type, setType] = useState<'all' | 'message' | 'music'>('all');

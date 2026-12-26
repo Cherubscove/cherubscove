@@ -78,7 +78,7 @@ const CONTENT_DEFAULTS: { key: string; label: string; value: string; group: stri
   { key: 'whatsapp_url', label: 'WhatsApp URL', value: 'https://wa.me/2348179303228', group: 'Social Links' },
 
   // Seraphmedia audio
-  { key: 'seraphmedia_artist_query', label: 'Seraphmedia — Artist search (audio on Downloads page)', value: 'jefal', group: 'Seraphmedia' },
+  { key: 'seraphmedia_artist_query', label: 'Seraphmedia — Artist search words, comma-separated (audio on Downloads page)', value: 'jefal, jesse falodun', group: 'Seraphmedia' },
   { key: 'seraphmedia_live_slug', label: 'Seraphmedia — Live channel slug (from the embed code, e.g. p-4c381392d7)', value: 'p-4c381392d7', group: 'Seraphmedia' },
 
   // Registration completion
