@@ -13,6 +13,7 @@ import ScrollToTop from '@/components/ScrollToTop';
 import { supabase } from '@/lib/supabaseClient';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import SeraphmediaAudio from '@/components/SeraphmediaAudio';
 
 const trackDownloadClick = async (resourceId: string, title: string) => {
   try {
@@ -226,6 +227,8 @@ export default function ResourcesPage() {
             <h1 className="section-title reveal" style={{ fontSize: 'clamp(26px,3.5vw,40px)', margin: '0.5rem 0 0' }} dangerouslySetInnerHTML={{ __html: getSetting(s, 'resources_heading_html', 'Sermons & <em>Downloads</em>') }} />
           </div>
         </div>
+
+        <SeraphmediaAudio />
 
         <div className="container py-16">
           {/* ── Search & Controls Bar ─────────────────────────────── */}
